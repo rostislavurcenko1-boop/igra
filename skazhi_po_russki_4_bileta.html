@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Скажи по-русски! — Билеты</title>
+<style>
+:root{color-scheme:dark;--bg:#101522;--panel:#1a2335;--panel2:#222e44;--text:#f4f7fb;--muted:#aab6c9;--accent:#8ca6ff;--good:#38c98b;--bad:#ff6b78}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 15% 10%,#26365a 0,transparent 35%),radial-gradient(circle at 90% 90%,#26304a 0,transparent 32%),var(--bg);font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:var(--text);display:grid;place-items:center;padding:18px}
+.app{width:min(100%,720px);background:rgba(26,35,53,.97);border:1px solid #34415b;border-radius:24px;padding:clamp(20px,5vw,36px);box-shadow:0 24px 80px #0006}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--muted);font-size:14px}.tag{background:#293b61;color:#cbd8ff;border-radius:99px;padding:7px 12px;font-weight:700}
+h1{font-size:clamp(29px,6vw,43px);margin:18px 0 8px;letter-spacing:-1px}h2{font-size:clamp(21px,4vw,27px);line-height:1.3;margin:0 0 20px}.sub{color:var(--muted);margin:0 0 24px}.muted{color:var(--muted)}
+.ticket-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:24px}
+.ticket{background:linear-gradient(145deg,#293b61,#202b42);border:1px solid #455779;border-radius:18px;padding:20px;text-align:left;color:var(--text);cursor:pointer;min-height:145px;transition:.18s}
+.ticket:hover{transform:translateY(-3px);border-color:var(--accent);box-shadow:0 12px 25px #0003}.ticket .num{font-size:13px;color:#b9c9ff;font-weight:800;letter-spacing:1px}.ticket strong{display:block;font-size:21px;margin:12px 0 5px}.ticket small{color:#c0cbe0;font-size:13px;line-height:1.4}
+.progress{height:8px;background:#303b50;border-radius:20px;overflow:hidden;margin:20px 0 28px}.bar{height:100%;width:0;background:linear-gradient(90deg,#6e8dff,#9c7cff);transition:width .25s}
+.answers{display:grid;gap:12px}.answer{border:1px solid #3b4962;background:var(--panel2);color:var(--text);border-radius:14px;padding:16px;text-align:left;font:inherit;font-weight:600;cursor:pointer;transition:.18s}.answer:hover:not(:disabled){border-color:var(--accent);transform:translateY(-1px)}.answer:disabled{cursor:default;opacity:1}.answer.correct{border-color:var(--good);background:#173d35}.answer.wrong{border-color:var(--bad);background:#482a38}
+.feedback{margin-top:18px;padding:15px 16px;border-radius:14px;background:#26344a;color:#dce6f6;line-height:1.5}.feedback strong{display:block;margin-bottom:4px}.actions{display:flex;gap:12px;margin-top:22px}.btn{border:0;border-radius:13px;padding:14px 20px;font:inherit;font-weight:800;cursor:pointer}.primary{background:var(--accent);color:#10182b;flex:1}.secondary{background:#303d55;color:var(--text)}.btn:disabled{opacity:.4;cursor:not-allowed}.stats{display:flex;justify-content:space-between;color:var(--muted);margin-top:24px;font-size:14px}.score{color:#a9bbff;font-weight:800}
+.result{text-align:center;padding:20px 0}.trophy{font-size:56px}.result-num{font-size:56px;font-weight:900;color:var(--good);margin:8px}.hidden{display:none}.foot{margin-top:22px;text-align:center;color:#8390a6;font-size:12px}
+@media(max-width:480px){.ticket-grid{gap:10px}.ticket{padding:15px;min-height:135px}.ticket strong{font-size:18px}.actions{flex-wrap:wrap}.actions .btn{width:100%}}
+</style>
+</head>
+<body>
+<main class="app">
+  <section id="menu">
+    <div class="top"><span class="tag">🎮 Интерактивная викторина</span><span>4 билета · 40 вопросов</span></div>
+    <h1>Скажи по-русски!</h1>
+    <p class="sub">Англицизмы и их синонимы в русском языке</p>
+    <h2>Выбери билет</h2>
+    <p class="muted">В каждом билете по 10 вопросов. За каждый правильный ответ начисляется 1 балл.</p>
+    <div class="ticket-grid" id="tickets">
+      <button class="ticket" data-ticket="0"><span class="num">БИЛЕТ № 1</span><strong>Основы</strong><small>Популярные англицизмы и их значения</small></button>
+      <button class="ticket" data-ticket="1"><span class="num">БИЛЕТ № 2</span><strong>В повседневной речи</strong><small>Слова из общения, интернета и работы</small></button>
+      <button class="ticket" data-ticket="2"><span class="num">БИЛЕТ № 3</span><strong>Медиа и технологии</strong><small>Цифровая среда и современные термины</small></button>
+      <button class="ticket" data-ticket="3"><span class="num">БИЛЕТ № 4</span><strong>Продвинутый</strong><small>Проверка знаний и точности значений</small></button>
+    </div>
+    <div class="foot">Выбирай билет и проверь, насколько хорошо знаешь русский язык</div>
+  </section>
+
+  <section id="game" class="hidden">
+    <div class="top"><span class="tag" id="ticketLabel">Билет № 1</span><span id="counter">Вопрос 1 из 10</span></div>
+    <h1>Скажи по-русски!</h1>
+    <div class="progress"><div class="bar" id="bar"></div></div>
+    <h2 id="question"></h2>
+    <div class="answers" id="answers"></div>
+    <div id="feedback" class="feedback hidden" aria-live="polite"></div>
+    <div class="actions"><button class="btn primary" id="next" disabled>Ответить</button><button class="btn secondary" id="toMenu">К билетам</button></div>
+    <div class="stats"><span>Правильных ответов: <b class="score" id="score">0</b></span><span>За ответ: +1 балл</span></div>
+  </section>
+
+  <section id="result" class="result hidden">
+    <div class="top"><span class="tag" id="resultTicket">Билет № 1</span><span>Результат</span></div>
+    <div class="trophy">🏆</div><h1>Билет пройден!</h1>
+    <div class="result-num" id="finalScore">0/10</div>
+    <p id="resultText"></p>
+    <div class="actions"><button class="btn primary" id="retry">Пройти билет ещё раз</button><button class="btn secondary" id="backMenu">Выбрать другой билет</button></div>
+  </section>
+</main>
+<script>
+const tickets = [
+[
+["Какое русское выражение заменяет англицизм «дедлайн»?",["Перерыв","Крайний срок","Расписание","Задание"],1,"Дедлайн — установленный крайний срок выполнения работы."],
+["Что означает слово «фидбэк»?",["Обратная связь","Реклама","Совет","Объявление"],0,"Фидбэк — обратная связь, отзыв или оценка."],
+["Как точнее заменить слово «хайп»?",["Скука","Тишина","Ажиотаж","Спокойствие"],2,"Хайп — ажиотаж, повышенное внимание к событию."],
+["Какое слово подходит вместо «лук» (look) в мире моды?",["Взгляд","Образ","Поза","Расписание"],1,"Look в мире моды — это образ или внешний вид."],
+["Что означает англицизм «месседж»?",["Сообщение","Звонок","Письмо","Вопрос"],0,"Месседж — сообщение или основная мысль."],
+["Как заменить слово «скилл»?",["Увлечение","Навык","Работа","Успех"],1,"Скилл — навык или умение."],
+["Что означает слово «челлендж»?",["Праздник","Отдых","Вызов","Покупка"],2,"Челлендж — вызов или испытание, часто в форме задания."],
+["Как заменить слово «апгрейд»?",["Обновление","Ухудшение","Поломка","Задержка"],0,"Апгрейд — улучшение или обновление чего-либо."],
+["Какое русское слово можно использовать вместо «контент»?",["Содержание","Пользователь","Устройство","Скорость"],0,"Контент — содержание сайта, публикации или другого материала."],
+["Как заменить англицизм «ивент»?",["Предмет","Мероприятие","Переписка","Профессия"],1,"Ивент — организованное событие или мероприятие."]
+],
+[
+["Как по-русски сказать «митинг» в значении рабочей встречи?",["Совещание","Концерт","Перерыв","Праздник"],0,"В рабочем контексте meeting — встреча или совещание."],
+["Что означает «фейк»?",["Подлинник","Подделка","Черновик","Новинка"],1,"Фейк — подделка или ложная информация."],
+["Как заменить «лайк»?",["Отметка «нравится»","Подписка","Сообщение","Просмотр"],0,"Лайк — отметка одобрения, «нравится»."],
+["Что означает «репост»?",["Повторная публикация","Удаление записи","Личное письмо","Оценка"],0,"Репост — повторное размещение чужой или своей публикации."],
+["Какое слово подходит вместо «юзер»?",["Автор","Пользователь","Разработчик","Покупатель"],1,"Юзер — пользователь сервиса или устройства."],
+["Как заменить «фриланс»?",["Удалённая работа на заказ","Отпуск","Стажировка","Штатная должность"],0,"Фриланс — самостоятельная работа на заказ без постоянного найма."],
+["Что означает «нетворкинг»?",["Знакомства и деловые связи","Продажа товаров","Обучение языку","Поиск файлов"],0,"Нетворкинг — установление полезных профессиональных контактов."],
+["Как по-русски сказать «хейт»?",["Критика с неприязнью","Поддержка","Благодарность","Шутка"],0,"Хейт — враждебные высказывания, ненависть или травля."],
+["Что означает «спойлер»?",["Раскрытие важной детали сюжета","Реклама фильма","Краткое описание","Название серии"],0,"Спойлер заранее раскрывает важную сюжетную деталь."],
+["Как заменить «перформанс»?",["Представление","Перерыв","Обсуждение","Инструкция"],0,"Перформанс — художественное представление или действие."]
+],
+[
+["Как заменить «гаджет»?",["Устройство","Программа","Сеть","Документ"],0,"Гаджет — небольшое электронное устройство."],
+["Что означает «софт»?",["Программное обеспечение","Компьютерный корпус","Экран","Клавиатура"],0,"Софт — программное обеспечение."],
+["Как по-русски сказать «апдейт»?",["Обновление","Исправление","Удаление","Загрузка"],0,"Апдейт — обновление программы или информации."],
+["Что означает «браузер»?",["Программа для просмотра сайтов","Поисковый запрос","Электронная почта","Сайт"],0,"Браузер — программа для просмотра веб-страниц."],
+["Как заменить «онлайн»?",["В сети","На бумаге","В записи","Вручную"],0,"Онлайн — в сети, с подключением к интернету."],
+["Что означает «офлайн»?",["Без подключения к сети","В прямом эфире","В интернете","Видеозвонок"],0,"Офлайн — вне сети или без подключения к интернету."],
+["Как заменить «стартап»?",["Новый бизнес-проект","Крупная компания","Отдел продаж","Рекламный ролик"],0,"Стартап — недавно созданный проект или компания, часто инновационная."],
+["Что означает «баг»?",["Ошибка в программе","Новая функция","Обновление","Пароль"],0,"Баг — ошибка или сбой в программном обеспечении."],
+["Как по-русски сказать «стрим»?",["Прямая трансляция","Запись экрана","Реклама","Переписка"],0,"Стрим — прямая трансляция в интернете."],
+["Как заменить «юзабилити»?",["Удобство использования","Скорость интернета","Защита данных","Внешний вид"],0,"Юзабилити — удобство и простота использования."]
+],
+[
+["Что точнее всего означает «имплементировать»?",["Внедрить","Обсудить","Отменить","Переписать"],0,"Имплементировать — внедрить или реализовать на практике."],
+["Как заменить «релевантный»?",["Подходящий по теме","Случайный","Устаревший","Обязательный"],0,"Релевантный — соответствующий теме или запросу."],
+["Что означает «приоритет»?",["Первостепенная важность","Случайность","Запрет","Отсрочка"],0,"Приоритет — преимущественное право или первостепенная важность."],
+["Как по-русски сказать «ресурс» в контексте возможностей человека?",["Запас сил и средств","Результат","Недостаток","Привычка"],0,"Ресурс — запас возможностей, сил или средств."],
+["Что означает «компетенция»?",["Круг знаний и полномочий","Случайное мнение","Должность","Распорядок"],0,"Компетенция — круг вопросов, в которых человек обладает знаниями или полномочиями."],
+["Как заменить «эффективный»?",["Результативный","Сложный","Дорогой","Быстрый"],0,"Эффективный — дающий нужный результат."],
+["Что означает «инсайт»?",["Неожиданное понимание","Сомнение","Повторение","Предупреждение"],0,"Инсайт — внезапное понимание сути проблемы или ситуации."],
+["Как по-русски сказать «нетворк» в значении сети контактов?",["Сеть связей","Рабочее место","План действий","Список задач"],0,"Нетворк — сеть профессиональных или личных контактов."],
+["Что означает «дедлайн проекта»?",["Последний срок завершения проекта","Дата начала проекта","План проекта","Перерыв в работе"],0,"Это дата или время, к которому проект должен быть завершён."],
+["Как лучше заменить «коммуникация»?",["Общение","Соревнование","Наблюдение","Хранение"],0,"Коммуникация — общение, обмен информацией."]
+]
+];
+let ticketIndex=0,questionIndex=0,score=0,chosen=null,locked=false;
+const $=id=>document.getElementById(id);
+function show(id){["menu","game","result"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
+function startTicket(n){ticketIndex=n;questionIndex=0;score=0;show("game");$("ticketLabel").textContent=`Билет № ${n+1}`;render()}
+function render(){
+ const q=tickets[ticketIndex][questionIndex];chosen=null;locked=false;
+ $("counter").textContent=`Вопрос ${questionIndex+1} из 10`;$("bar").style.width=`${questionIndex*10}%`;
+ $("question").textContent=q[0];$("answers").innerHTML="";$("feedback").classList.add("hidden");$("next").disabled=true;$("next").textContent="Ответить";$("score").textContent=score;
+ q[1].forEach((option,i)=>{const b=document.createElement("button");b.className="answer";b.textContent=`${String.fromCharCode(65+i)}. ${option}`;b.addEventListener("click",()=>select(i));$("answers").appendChild(b)});
+}
+function select(i){if(locked)return;chosen=i;[...$("answers").children].forEach((b,n)=>b.style.borderColor=n===i?"#9bb0ff":"");$("next").disabled=false}
+function submit(){
+ if(!locked){if(chosen===null)return;locked=true;const q=tickets[ticketIndex][questionIndex],correct=chosen===q[2];if(correct)score++;
+ [...$("answers").children].forEach((b,n)=>{b.disabled=true;if(n===q[2])b.classList.add("correct");else if(n===chosen)b.classList.add("wrong")});
+ $("feedback").classList.remove("hidden");$("feedback").innerHTML=`<strong>${correct?"✅ Верно!":"❌ Не совсем."}</strong>${q[3]}`;$("score").textContent=score;$("next").textContent=questionIndex===9?"Показать результат":"Следующий вопрос";
+ }else{questionIndex++;if(questionIndex>=10){finish();return}render()}
+}
+function finish(){show("result");$("resultTicket").textContent=`Билет № ${ticketIndex+1}`;$("finalScore").textContent=`${score}/10`;$("resultText").textContent=score===10?"Идеально! Ты настоящий мастер русского языка.":score>=7?"Отличный результат! Ты хорошо разбираешься в англицизмах.":score>=4?"Неплохо! Ещё немного практики — и будет отлично.":"Самое время повторить значения англицизмов и их русские аналоги.";$("counter").textContent="Результат"}
+document.querySelectorAll(".ticket").forEach(b=>b.addEventListener("click",()=>startTicket(Number(b.dataset.ticket))));
+$("next").addEventListener("click",submit);$("toMenu").addEventListener("click",()=>show("menu"));
+$("retry").addEventListener("click",()=>startTicket(ticketIndex));$("backMenu").addEventListener("click",()=>show("menu"));
+</script>
+</body>
+</html>
